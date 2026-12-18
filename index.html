@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVREK | Garena Free Fire Solo Esports Tournament</title>
+  
+  <!-- Google Fonts: Teko & Rajdhani for sharp esports headings, Inter for clean UI readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@600;700&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Teko', 'sans-serif'],
+            tech: ['Rajdhani', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#070709',
+              900: '#0D0D11',
+              850: '#131319',
+              800: '#1A1A22',
+            },
+            crimson: {
+              500: '#EF233C',
+              600: '#D90429',
+              700: '#A8001D',
+              glow: 'rgba(239, 35, 60, 0.35)',
+            },
+            ember: {
+              400: '#FF6B35',
+              500: '#F74C06',
+            }
+          },
+          backgroundImage: {
+            'tactical-grid': 'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #070709;
+      color: #F3F4F6;
+      overflow-x: hidden;
+    }
+
+    .clip-esports {
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    }
+    .clip-esports-sm {
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+    .clip-badge {
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    }
+
+    .crimson-text-glow {
+      text-shadow: 0 0 28px rgba(239, 35, 60, 0.55);
+    }
+    .crimson-box-glow {
+      box-shadow: 0 0 30px -5px rgba(239, 35, 60, 0.25);
+    }
+    .crimson-border-glow:hover {
+      box-shadow: 0 0 25px rgba(239, 35, 60, 0.35);
+      border-color: rgba(239, 35, 60, 0.7);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070709;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272730;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #EF233C;
+    }
+
+    .accordion-content {
+      transition: max-height 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+    }
+    .accordion-item.active .accordion-content {
+      max-height: 300px;
+      opacity: 1;
+    }
+    .accordion-item.active .accordion-icon {
+      transform: rotate(180deg);
+      color: #EF233C;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-crimson-600 selection:text-white">
+
+  <!-- Ambient Fiery Ember Particle Canvas -->
+  <canvas id="emberCanvas" class="fixed inset-0 pointer-events-none z-0 opacity-70"></canvas>
+
+  <!-- Navigation Header -->
+  <header class="sticky top-0 z-40 bg-obsidian-950/85 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Brand Logo -->
+        <a href="#" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 bg-gradient-to-br from-crimson-500 to-crimson-700 clip-esports-sm flex items-center justify-center shadow-lg shadow-crimson-600/30 group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L15 8L21 6L19 16H5L3 6L9 8L12 2Z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 20H19" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-display text-2xl sm:text-3xl tracking-wider text-white leading-none block">
+              NOVREK
+            </span>
+            <span class="font-tech text-[11px] uppercase tracking-[0.2em] text-gray-400 block -mt-1">
+              Esports Championship
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-8 font-tech text-base font-semibold uppercase tracking-wider text-gray-300">
+          <a href="#overview" class="hover:text-crimson-500 transition-colors">Overview</a>
+          <a href="#prizes" class="hover:text-crimson-500 transition-colors">Prize Pool</a>
+          <a href="#rules" class="hover:text-crimson-500 transition-colors">Rules</a>
+          <a href="#register" class="hover:text-crimson-500 transition-colors">Registration</a>
+        </nav>
+
+        <!-- Header CTA & Mobile Menu Toggle -->
+        <div class="flex items-center gap-3">
+          <a href="#register" class="bg-crimson-600 hover:bg-crimson-500 text-white font-tech font-bold uppercase tracking-wider text-sm sm:text-base px-5 py-2.5 clip-esports-sm transition-all shadow-lg shadow-crimson-600/25 hover:shadow-crimson-500/40">
+            Register Now
+          </a>
+          <button id="mobileMenuBtn" aria-label="Toggle Menu" class="md:hidden p-2 text-gray-300 hover:text-white focus:outline-none">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden bg-obsidian-900 border-b border-white/10 px-4 pt-2 pb-5 space-y-2 font-tech uppercase tracking-wider text-base">
+      <a href="#overview" class="mobile-link block py-2 px-3 rounded text-gray-300 hover:bg-white/5 hover:text-crimson-500">Overview</a>
+      <a href="#prizes" class="mobile-link block py-2 px-3 rounded text-gray-300 hover:bg-white/5 hover:text-crimson-500">Prize Pool</a>
+      <a href="#rules" class="mobile-link block py-2 px-3 rounded text-gray-300 hover:bg-white/5 hover:text-crimson-500">Rules & Guidelines</a>
+      <a href="#register" class="mobile-link block py-2 px-3 rounded text-crimson-500 font-bold">Register Now</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10">
+
+    <!-- HERO SECTION -->
+    <section class="relative pt-12 pb-20 sm:pt-20 sm:pb-28 overflow-hidden bg-tactical-grid bg-[size:48px_48px]">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[520px] bg-gradient-to-b from-crimson-600/25 via-ember-500/10 to-transparent blur-3xl pointer-events-none"></div>
+      <div class="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-obsidian-950 to-transparent pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative text-center">
+        
+        <!-- Live Registration Status Pill -->
+        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-obsidian-850/90 border border-crimson-500/40 mb-6 shadow-lg">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          </span>
+          <span class="font-tech text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-gray-200">
+            Registration: <span class="text-emerald-400">Open Now</span>
+          </span>
+        </div>
+
+        <!-- Subtitle -->
+        <p class="font-tech text-base sm:text-xl font-bold uppercase tracking-[0.28em] text-crimson-500 mb-2">
+          Garena Free Fire &bull; Solo Battle Royale
+        </p>
+
+        <!-- Main Title -->
+        <h1 class="font-display text-6xl sm:text-8xl lg:text-9xl font-bold uppercase tracking-wider text-white leading-[0.92] crimson-text-glow mb-6">
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-crimson-500 via-red-500 to-ember-400">NOVREK</span>
+        </h1>
+
+        <p class="max-w-2xl mx-auto text-gray-400 text-sm sm:text-lg leading-relaxed mb-8 px-2">
+          No squad. No second chances. Enter the ultimate 1 vs All Battle Royale arena, outlast every contender, and claim the <span class="text-white font-semibold">NOVREK</span> crown.
+        </p>
+
+        <!-- Primary CTA -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 mb-10">
+          <a href="#register" class="w-full sm:w-auto bg-gradient-to-r from-crimson-600 to-crimson-700 hover:from-crimson-500 hover:to-crimson-600 text-white font-tech text-lg sm:text-xl font-bold uppercase tracking-widest px-9 py-4 clip-esports transition-all transform hover:-translate-y-0.5 shadow-xl shadow-crimson-600/30 flex items-center justify-center gap-2">
+            <span>Claim Your Slot</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- Quick Hero Metrics Strip -->
+        <div class="max-w-3xl mx-auto grid grid-cols-3 divide-x divide-white/10 bg-obsidian-900/75 border border-white/10 backdrop-blur-sm py-3.5 px-2 rounded-lg">
+          <div>
+            <span class="block font-tech text-xs uppercase tracking-widest text-gray-400">Format</span>
+            <span class="font-display text-xl sm:text-2xl text-white tracking-wide">1 VS ALL SOLO</span>
+          </div>
+          <div>
+            <span class="block font-tech text-xs uppercase tracking-widest text-gray-400">Prize Pool</span>
+            <span class="font-display text-xl sm:text-2xl text-amber-400 tracking-wide">₹1,500 (TOP 5)</span>
+          </div>
+          <div>
+            <span class="block font-tech text-xs uppercase tracking-widest text-gray-400">Entry Fee</span>
+            <span class="font-display text-xl sm:text-2xl text-crimson-500 tracking-wide">₹50 / PLAYER</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOURNAMENT INFORMATION GRID -->
+    <section id="overview" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+          <span class="font-tech text-sm font-bold uppercase tracking-[0.25em] text-crimson-500 block mb-1">
+            Official Intel
+          </span>
+          <h2 class="font-display text-4xl sm:text-5xl text-white uppercase tracking-wide">
+            Tournament Briefing
+          </h2>
+        </div>
+        <div class="bg-crimson-600/15 border border-crimson-500/40 px-4 py-2 rounded text-sm font-tech uppercase tracking-wider text-crimson-400 font-bold">
+          Entry Fee Only ₹50 Per Player
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-obsidian-900 border border-white/10 p-6 clip-esports-sm crimson-border-glow transition-all">
+          <div class="w-10 h-10 rounded bg-crimson-500/10 border border-crimson-500/30 flex items-center justify-center text-crimson-500 mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+          </div>
+          <p class="font-tech text-xs uppercase tracking-widest text-gray-400 mb-1">Tournament Name</p>
+          <h3 class="font-display text-2xl text-white tracking-wide">NOVREK</h3>
+        </div>
+
+        <div class="bg-obsidian-900 border border-white/10 p-6 clip-esports-sm crimson-border-glow transition-all">
+          <div class="w-10 h-10 rounded bg-crimson-500/10 border border-crimson-500/30 flex items-center justify-center text-crimson-500 mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+            </svg>
+          </div>
+          <p class="font-tech text-xs uppercase tracking-widest text-gray-400 mb-1">Game Title</p>
+          <h3 class="font-display text-2xl text-white tracking-wide">Garena Free Fire</h3>
+        </div>
+
+        <div class="bg-obsidian-900 border border-white/10 p-6 clip-esports-sm crimson-border-glow transition-all">
+          <div class="w-10 h-10 rounded bg-crimson-500/10 border border-crimson-500/30 flex items-center justify-center text-crimson-500 mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          </div>
+          <p class="font-tech text-xs uppercase tracking-widest text-gray-400 mb-1">Match Type</p>
+          <h3 class="font-display text-2xl text-white tracking-wide">Solo (1 vs All)</h3>
+        </div>
+
+        <div class="bg-obsidian-900 border border-white/10 p-6 clip-esports-sm crimson-border-glow transition-all">
+          <div class="w-10 h-10 rounded bg-crimson-500/10 border border-crimson-500/30 flex items-center justify-center text-crimson-500 mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+            </svg>
+          </div>
+          <p class="font-tech text-xs uppercase tracking-widest text-gray-400 mb-1">Tournament Mode</p>
+          <h3 class="font-display text-2xl text-white tracking-wide">Solo Battle Royale</h3>
+        </div>
+
+        <div class="bg-gradient-to-br from-crimson-950/60 to-obsidian-900 border border-crimson-500/60 p-6 clip-esports-sm crimson-box-glow transition-all">
+          <div class="w-10 h-10 rounded bg-crimson-500/20 border border-crimson-500 flex items-center justify-center text-crimson-400 mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <p class="font-tech text-xs uppercase tracking-widest text-crimson-400 font-bold mb-1">Entry Fee</p>
+          <h3 class="font-display text-2xl text-white tracking-wide">₹50 Per Player</h3>
+        </div>
+
+        <div class="bg-gradient-to-br from-amber-950/35 to-obsidian-900 border border-amber-500/40 p-6 clip-esports-sm crimson-border-glow transition-all">
+          <div class="w-10 h-10 rounded bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+            </svg>
+          </div>
+          <p class="font-tech text-xs uppercase tracking-widest text-amber-400/90 font-bold mb-1">Prize Pool (Top 5)</p>
+          <h3 class="font-display text-2xl text-amber-400 tracking-wide">₹1,500 Total</h3>
+        </div>
+
+        <div class="bg-obsidian-900 border border-white/10 p-6 clip-esports-sm crimson-border-glow transition-all">
+          <div class="w-10 h-10 rounded bg-crimson-500/10 border border-crimson-500/30 flex items-center justify-center text-crimson-500 mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <p class="font-tech text-xs uppercase tracking-widest text-gray-400 mb-1">Match Date & Time</p>
+          <h3 class="font-display text-2xl text-gray-200 tracking-wide">To Be Announced</h3>
+        </div>
+
+        <div class="bg-obsidian-900 border border-emerald-500/30 p-6 clip-esports-sm transition-all">
+          <div class="w-10 h-10 rounded bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <p class="font-tech text-xs uppercase tracking-widest text-gray-400 mb-1">Registration Status</p>
+          <h3 class="font-display text-2xl text-emerald-400 tracking-wide flex items-center gap-2">
+            Open Now
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          </h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRIZE DISTRIBUTION SECTION -->
+    <section id="prizes" class="py-16 sm:py-24 bg-obsidian-900/60 border-y border-white/10 relative overflow-hidden">
+      <div class="absolute right-0 top-1/2 -translate-y-1/2 w-96 h-96 bg-crimson-600/10 blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="font-tech text-sm font-bold uppercase tracking-[0.25em] text-crimson-500 block mb-1">
+            Rewards & Glory
+          </span>
+          <h2 class="font-display text-4xl sm:text-5xl text-white uppercase tracking-wide mb-3">
+            Prize Pool Distribution
+          </h2>
+          <p class="text-sm sm:text-base text-gray-400 mb-5">
+            Compete for a guaranteed <span class="text-amber-400 font-semibold">₹1,500 Total Prize Pool</span> across the <span class="text-white font-semibold">Top 5 Finishers</span> (based on a 50-player full lobby).
+          </p>
+
+          <div class="inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            <span class="px-3.5 py-1 rounded bg-obsidian-950 border border-white/10 font-tech text-xs sm:text-sm uppercase tracking-wider text-gray-300">
+              Lobby Size: <strong class="text-white">50 Players</strong>
+            </span>
+            <span class="px-3.5 py-1 rounded bg-obsidian-950 border border-amber-500/40 font-tech text-xs sm:text-sm uppercase tracking-wider text-amber-400">
+              Total Pool: <strong>₹1,500</strong>
+            </span>
+            <span class="px-3.5 py-1 rounded bg-obsidian-950 border border-crimson-500/40 font-tech text-xs sm:text-sm uppercase tracking-wider text-crimson-400">
+              Winners: <strong>Top 5</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Top 3 Podium Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end max-w-5xl mx-auto mb-8">
+          <div class="order-2 md:order-1 bg-obsidian-950 border border-gray-600/80 p-7 clip-esports text-center relative hover:border-gray-400 transition-all">
+            <div class="inline-block px-3 py-1 bg-gray-800 text-gray-200 font-tech text-xs font-bold uppercase tracking-widest rounded mb-4">
+              2nd Place &bull; Silver
+            </div>
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-b from-gray-300/25 to-gray-600/10 border border-gray-400/50 flex items-center justify-center">
+              <span class="font-display text-3xl text-gray-200">#2</span>
+            </div>
+            <h3 class="font-display text-2xl text-white uppercase tracking-wide mb-1">Runner-Up</h3>
+            <p class="font-display text-5xl text-gray-200 tracking-wider my-2">₹400</p>
+            <p class="text-xs text-gray-400">Instant UPI Payout + Runner-Up Badge</p>
+          </div>
+
+          <div class="order-1 md:order-2 bg-gradient-to-b from-crimson-950/70 via-obsidian-950 to-obsidian-950 border-2 border-amber-400/80 p-8 sm:p-10 clip-esports text-center relative crimson-box-glow md:-translate-y-4">
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
+            <div class="inline-block px-4 py-1 bg-gradient-to-r from-amber-500 to-amber-600 text-obsidian-950 font-tech text-xs font-bold uppercase tracking-widest clip-badge mb-4">
+              1st Place &bull; Gold Champion
+            </div>
+            <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-b from-amber-400/30 to-crimson-600/20 border border-amber-400/70 flex items-center justify-center shadow-lg shadow-amber-500/20">
+              <svg class="w-10 h-10 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+              </svg>
+            </div>
+            <h3 class="font-display text-3xl text-white uppercase tracking-wide mb-1">NOVREK Champion</h3>
+            <p class="font-display text-6xl text-amber-400 tracking-wider my-2">₹600</p>
+            <p class="text-xs text-gray-300">Grand Cash Prize + Official Champion Title</p>
+          </div>
+
+          <div class="order-3 bg-obsidian-950 border border-amber-700/60 p-7 clip-esports text-center relative hover:border-amber-600 transition-all">
+            <div class="inline-block px-3 py-1 bg-amber-950/70 text-amber-400 font-tech text-xs font-bold uppercase tracking-widest rounded mb-4">
+              3rd Place &bull; Bronze
+            </div>
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-b from-amber-600/25 to-amber-900/10 border border-amber-600/50 flex items-center justify-center">
+              <span class="font-display text-3xl text-amber-500">#3</span>
+            </div>
+            <h3 class="font-display text-2xl text-white uppercase tracking-wide mb-1">2nd Runner-Up</h3>
+            <p class="font-display text-5xl text-amber-500 tracking-wider my-2">₹250</p>
+            <p class="text-xs text-gray-400">Instant UPI Payout + Podium Recognition</p>
+          </div>
+        </div>
+
+        <!-- 4th & 5th Place Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-5xl mx-auto mb-8">
+          <div class="bg-obsidian-950 border border-white/10 hover:border-crimson-500/50 p-5 sm:px-7 clip-esports-sm flex items-center justify-between transition-all">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded bg-crimson-500/10 border border-crimson-500/30 flex items-center justify-center font-display text-2xl text-crimson-500">
+                #4
+              </div>
+              <div>
+                <span class="font-tech text-xs font-bold uppercase tracking-widest text-gray-400 block">Top 5 Finisher</span>
+                <h4 class="font-display text-2xl text-white uppercase tracking-wide">4th Place</h4>
+              </div>
+            </div>
+            <span class="font-display text-4xl text-white tracking-wider">₹150</span>
+          </div>
+
+          <div class="bg-obsidian-950 border border-white/10 hover:border-crimson-500/50 p-5 sm:px-7 clip-esports-sm flex items-center justify-between transition-all">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded bg-crimson-500/10 border border-crimson-500/30 flex items-center justify-center font-display text-2xl text-crimson-500">
+                #5
+              </div>
+              <div>
+                <span class="font-tech text-xs font-bold uppercase tracking-widest text-gray-400 block">Top 5 Finisher</span>
+                <h4 class="font-display text-2xl text-white uppercase tracking-wide">5th Place</h4>
+              </div>
+            </div>
+            <span class="font-display text-4xl text-white tracking-wider">₹100</span>
+          </div>
+        </div>
+
+        <!-- Official Prize Distribution Summary Table -->
+        <div class="max-w-5xl mx-auto bg-obsidian-950 border border-crimson-500/35 clip-esports-sm overflow-hidden">
+          <div class="px-6 py-4 bg-white/[0.03] border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="font-tech text-base sm:text-lg font-bold uppercase tracking-wider text-white">
+              Official Top 5 Payout Table
+            </h3>
+            <span class="text-xs text-gray-400">Based on 50-player full lobby &bull; ₹50 Entry Fee</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 font-tech text-xs uppercase tracking-widest text-gray-400 bg-obsidian-900/50">
+                  <th class="py-3.5 px-6">Position</th>
+                  <th class="py-3.5 px-6">Tier / Title</th>
+                  <th class="py-3.5 px-6 text-right">Prize Amount</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5 text-sm sm:text-base">
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                  <td class="py-3.5 px-6 font-semibold text-amber-400">1st Place</td>
+                  <td class="py-3.5 px-6 text-gray-300">Gold &bull; NOVREK Champion</td>
+                  <td class="py-3.5 px-6 text-right font-display text-2xl text-amber-400 tracking-wide">₹600</td>
+                </tr>
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                  <td class="py-3.5 px-6 font-semibold text-gray-200">2nd Place</td>
+                  <td class="py-3.5 px-6 text-gray-300">Silver &bull; Runner-Up</td>
+                  <td class="py-3.5 px-6 text-right font-display text-2xl text-gray-200 tracking-wide">₹400</td>
+                </tr>
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                  <td class="py-3.5 px-6 font-semibold text-amber-500">3rd Place</td>
+                  <td class="py-3.5 px-6 text-gray-300">Bronze &bull; 2nd Runner-Up</td>
+                  <td class="py-3.5 px-6 text-right font-display text-2xl text-amber-500 tracking-wide">₹250</td>
+                </tr>
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                  <td class="py-3.5 px-6 font-semibold text-gray-300">4th Place</td>
+                  <td class="py-3.5 px-6 text-gray-400">Top 5 Finisher</td>
+                  <td class="py-3.5 px-6 text-right font-display text-2xl text-white tracking-wide">₹150</td>
+                </tr>
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                  <td class="py-3.5 px-6 font-semibold text-gray-300">5th Place</td>
+                  <td class="py-3.5 px-6 text-gray-400">Top 5 Finisher</td>
+                  <td class="py-3.5 px-6 text-right font-display text-2xl text-white tracking-wide">₹100</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RULES & GUIDELINES SECTION -->
+    <section id="rules" class="py-16 sm:py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <span class="font-tech text-sm font-bold uppercase tracking-[0.25em] text-crimson-500 block mb-1">
+          Fair Play & Conduct
+        </span>
+        <h2 class="font-display text-4xl sm:text-5xl text-white uppercase tracking-wide">
+          Rules & Guidelines
+        </h2>
+      </div>
+
+      <div class="space-y-3.5" id="rulesAccordion">
+        <div class="accordion-item bg-obsidian-900 border border-white/10 clip-esports-sm">
+          <button type="button" class="accordion-trigger w-full px-6 py-4 text-left flex items-center justify-between gap-4">
+            <span class="font-tech text-base sm:text-lg font-bold uppercase tracking-wide text-white">
+              1. Strict Solo Play (No Teaming / Alliances)
+            </span>
+            <svg class="accordion-icon w-5 h-5 text-gray-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div class="accordion-content">
+            <div class="px-6 pb-5 text-sm text-gray-400 border-t border-white/5 pt-3">
+              Teaming up, sharing loot, or forming temporary alliances in Solo Battle Royale is strictly prohibited and results in immediate disqualification.
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item bg-obsidian-900 border border-white/10 clip-esports-sm">
+          <button type="button" class="accordion-trigger w-full px-6 py-4 text-left flex items-center justify-between gap-4">
+            <span class="font-tech text-base sm:text-lg font-bold uppercase tracking-wide text-white">
+              2. Zero Hacks, Scripts, or Exploits
+            </span>
+            <svg class="accordion-icon w-5 h-5 text-gray-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div class="accordion-content">
+            <div class="px-6 pb-5 text-sm text-gray-400 border-t border-white/5 pt-3">
+              Any third-party aimbots, wallhacks, panel/config files, or map glitches will lead to permanent ban and forfeiture of entry/prizes.
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item bg-obsidian-900 border border-white/10 clip-esports-sm">
+          <button type="button" class="accordion-trigger w-full px-6 py-4 text-left flex items-center justify-between gap-4">
+            <span class="font-tech text-base sm:text-lg font-bold uppercase tracking-wide text-white">
+              3. Room ID & Password / Slot Verification
+            </span>
+            <svg class="accordion-icon w-5 h-5 text-gray-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div class="accordion-content">
+            <div class="px-6 pb-5 text-sm text-gray-400 border-t border-white/5 pt-3">
+              Room ID and Password will be shared prior to match start. Join only your registered slot with your exact registered Free Fire UID and IGN.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGISTRATION SECTION (LAST) -->
+    <section id="register" class="py-16 sm:py-24 bg-obsidian-900/60 border-t border-white/10 relative overflow-hidden">
+      <div class="absolute left-1/2 -translate-x-1/2 bottom-0 w-[600px] h-[300px] bg-crimson-600/10 blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div class="text-center mb-10">
+          <span class="font-tech text-sm font-bold uppercase tracking-[0.25em] text-crimson-500 block mb-1">
+            Secure Your Slot
+          </span>
+          <h2 class="font-display text-4xl sm:text-5xl text-white uppercase tracking-wide mb-3">
+            Player Registration
+          </h2>
+          <p class="text-sm text-gray-400">
+            Entry Fee: <span class="text-white font-semibold">₹50</span> &bull; Fill in your exact Garena Free Fire details below.
+          </p>
+        </div>
+
+        <!-- Registration Form Card -->
+        <div class="bg-obsidian-950 border border-white/10 p-6 sm:p-10 clip-esports shadow-2xl">
+          <form id="novrekForm" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label class="block font-tech text-xs uppercase tracking-widest text-gray-400 mb-2">Player Full Name *</label>
+                <input type="text" name="playerName" required placeholder="e.g., Rahul Sharma"
+                  class="w-full bg-obsidian-900 border border-white/10 focus:border-crimson-500 text-white px-4 py-3 text-sm outline-none transition-colors clip-esports-sm" />
+              </div>
+
+              <div>
+                <label class="block font-tech text-xs uppercase tracking-widest text-gray-400 mb-2">Free Fire UID *</label>
+                <input type="text" name="uid" required pattern="\d{6,14}" placeholder="e.g., 1234567890"
+                  class="w-full bg-obsidian-900 border border-white/10 focus:border-crimson-500 text-white px-4 py-3 text-sm outline-none transition-colors clip-esports-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label class="block font-tech text-xs uppercase tracking-widest text-gray-400 mb-2">In-Game Name (IGN) *</label>
+                <input type="text" name="ign" required placeholder="e.g., NOVREK_OP"
+                  class="w-full bg-obsidian-900 border border-white/10 focus:border-crimson-500 text-white px-4 py-3 text-sm outline-none transition-colors clip-esports-sm" />
+              </div>
+
+              <div>
+                <label class="block font-tech text-xs uppercase tracking-widest text-gray-400 mb-2">WhatsApp Number *</label>
+                <input type="tel" name="phone" required placeholder="e.g., 9876543210"
+                  class="w-full bg-obsidian-900 border border-white/10 focus:border-crimson-500 text-white px-4 py-3 text-sm outline-none transition-colors clip-esports-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label class="block font-tech text-xs uppercase tracking-widest text-gray-400 mb-2">UPI ID (For Prize Payout)</label>
+                <input type="text" name="upiId" placeholder="e.g., yourname@upi"
+                  class="w-full bg-obsidian-900 border border-white/10 focus:border-crimson-500 text-white px-4 py-3 text-sm outline-none transition-colors clip-esports-sm" />
+              </div>
+
+              <div>
+                <label class="block font-tech text-xs uppercase tracking-widest text-gray-400 mb-2">Payment UTR / Ref No.</label>
+                <input type="text" name="paymentRef" placeholder="12-digit UTR number"
+                  class="w-full bg-obsidian-900 border border-white/10 focus:border-crimson-500 text-white px-4 py-3 text-sm outline-none transition-colors clip-esports-sm" />
+              </div>
+            </div>
+
+            <!-- Status Message Box -->
+            <div id="formStatus" class="hidden p-4 text-sm font-medium border clip-esports-sm"></div>
+
+            <button id="submitBtn" type="submit"
+              class="w-full bg-gradient-to-r from-crimson-600 to-crimson-700 hover:from-crimson-500 hover:to-crimson-600 text-white font-tech text-lg font-bold uppercase tracking-widest py-4 clip-esports transition-all shadow-lg shadow-crimson-600/30 disabled:opacity-60 disabled:cursor-not-allowed">
+              Confirm Registration (₹50)
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-obsidian-950 border-t border-white/10 py-8 text-center text-xs text-gray-500 relative z-10">
+    <p class="font-tech uppercase tracking-widest text-gray-400 mb-1">NOVREK &bull; Garena Free Fire Solo Esports</p>
+    <p>&copy; 2026 NOVREK Championship. All rights reserved.</p>
+  </footer>
+
+  <!-- JavaScript: Menu, Accordion, Ember Canvas & Google Sheet Submission -->
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwnvMIqT5Y7UdMjUSZFeobzwHlgT2EIDm0LfGjiVejgfrYjtG3var5rKuUzEOn7szjo/exec';
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn?.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Rules Accordion
+    document.querySelectorAll('.accordion-trigger').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.accordion-item');
+        item.classList.toggle('active');
+      });
+    });
+
+    // Google Sheet Form Submit
+    const form = document.getElementById('novrekForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusBox = document.getElementById('formStatus');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+      statusBox.classList.add('hidden');
+
+      const formData = new FormData(form);
+      const payload = {
+        playerName: formData.get('playerName'),
+        uid: formData.get('uid'),
+        ign: formData.get('ign'),
+        phone: formData.get('phone'),
+        upiId: formData.get('upiId'),
+        paymentRef: formData.get('paymentRef')
+      };
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          showStatus(result.message || `Slot #${result.slotNumber} reserved successfully!`, true);
+          form.reset();
+        } else {
+          showStatus(result.message || 'Registration failed. Please try again.', false);
+        }
+      } catch (err) {
+        showStatus('Network error! Check your connection or Apps Script deployment access ("Anyone").', false);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Confirm Registration (₹50)';
+      }
+    });
+
+    function showStatus(msg, isSuccess) {
+      statusBox.textContent = msg;
+      statusBox.className = isSuccess
+        ? 'p-4 text-sm font-medium border clip-esports-sm bg-emerald-500/10 border-emerald-500/40 text-emerald-400'
+        : 'p-4 text-sm font-medium border clip-esports-sm bg-crimson-500/10 border-crimson-500/40 text-crimson-400';
+      statusBox.classList.remove('hidden');
+    }
+
+    // Ambient Fiery Ember Particle Canvas
+    const canvas = document.getElementById('emberCanvas');
+    const ctx = canvas.getContext('2d');
+    let embers = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 35; i++) {
+      embers.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 0.5,
+        vy: Math.random() * 0.6 + 0.2,
+        vx: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.6 + 0.2
+      });
+    }
+
+    function animateEmbers() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      embers.forEach(p => {
+        p.y -= p.vy;
+        p.x += p.vx;
+        if (p.y < -10) {
+          p.y = canvas.height + 10;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(239, 35, 60, ${p.alpha})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateEmbers);
+    }
+    animateEmbers();
+  </script>
+</body>
+</html>
